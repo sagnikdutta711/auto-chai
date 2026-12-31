@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Auto Chai 3D</title><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="hud"><span id="info"></span><span id="msg"></span><span id="speed">0 km/h</span><span class="bar">Nitro <i id="nitro"></i></span></div>
+<div id="top"><button id="quality"></button><button id="mute">Sound on</button></div>
+<div id="pad">
+ <div><button data-k="left">◀</button><button data-k="right">▶</button></div>
+ <div><button data-k="horn">Horn</button><button data-k="down">Brake</button><button data-k="up">Gas</button><button data-k="boost">Nitro</button></div>
+</div>
+<div id="start"><h1 id="title">Loading…</h1><div id="levels"></div><p>WASD / Arrows, Space = nitro, H = horn</p></div>
+<script type="module" src="main.js"></script>
+</body></html>
