@@ -17,7 +17,7 @@ export function makeLife(scene){
   const drop=new THREE.SphereGeometry(.09,6,5);
   for(let i=0;i<30;i++){const p=new THREE.Mesh(drop,new THREE.MeshBasicMaterial({color:0xcbb89a,transparent:true,opacity:0,depthWrite:false}));p.life=1;scene.add(p);spray.push(p);}
   let next=0,wait=0,prev=0,pitch=0;
-  return{update(dt,speed,dist,t,x,rain,braking,root){
+  return{show(v){animals.forEach(a=>{a.g.visible=v;});},update(dt,speed,dist,t,x,rain,braking,root){
     for(const g of clouds){g.position.x+=dt*1.2;if(g.position.x>110)g.position.x=-110;}
     for(const a of animals){const p=a.g.position;p.z+=dist+a.v*dt;if(p.z>15)p.z-=190;a.legs.forEach((l,i)=>{l.rotation.x=Math.sin(t*(a.v>1?9:3))*.45*(i===0||i===3?1:-1);});a.tail.rotation.z=Math.sin(t*(a.v>1?11:2))*.5;}
     wait-=dt;

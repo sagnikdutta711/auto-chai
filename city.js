@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {M} from './materials.js';
 import {mesh,box} from './auto.js';
+import {stoneTex} from './fx.js';
 import {makeHuman,walk} from './people.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),std=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
 function sign(text,color){
@@ -18,6 +19,10 @@ export function makeCity(scene){
     for(let i=0;i<20;i++){const g=group(s*6.65,-i*10);mesh(box(.25,.26,5,.03),i%2?M.yellow:M.black,0,.08,0,g);}
     for(let i=0;i<12;i++)mesh(box(rnd(7,12),rnd(9,26),9,.2),M.walls[i%5],s*rnd(24,34),5,-i*19,scene);
   }
+  const stones=stoneTex();stones.repeat.set(16,1);
+  const wallMat=new THREE.MeshStandardMaterial({color:0xb5754f,roughness:.95,map:stones,displacementMap:stones,displacementScale:.22});
+  const wallGeo=new THREE.PlaneGeometry(50,1.1,300,8);
+  for(const s of[-1,1])for(let i=0;i<4;i++){const w=mesh(wallGeo,wallMat,0,.6,0,group(s*10.5,-i*50));w.rotation.y=-s*Math.PI/2;w.castShadow=false;}
   const leafGeo=new THREE.IcosahedronGeometry(1,1);
   for(let i=0;i<14;i++){
     const g=group((i%2?1:-1)*9.8,-i*14-6);mesh(box(.3,2.2,.3,.1),wood,0,1.1,0,g);

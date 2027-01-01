@@ -1,8 +1,8 @@
 // Garage (vehicles, paint, accessories, horns) and prizes
 import * as THREE from 'three';
 import {VEHICLES} from './vehicles.js';
-const EXTRAS=[['flag','Roof Flag',80],['neon','Neon Underglow',300],['lamp','Disco Roof Light',200],['balloon','Balloons',150]];
-const HORNS=[['Normal',0,[]],['Pom Pom',120,[392,392]],['Musical',350,[523,659,784,1047]],['Truck Tune',600,[220,277,330,277,220]]];
+export const EXTRAS=[['flag','Roof Flag',80],['neon','Neon Underglow',300],['lamp','Disco Roof Light',200],['balloon','Balloons',150]];
+export const HORNS=[['Normal',0,[]],['Pom Pom',120,[392,392]],['Musical',350,[523,659,784,1047]],['Truck Tune',600,[220,277,330,277,220]]];
 const PRIZES=[
  ['deliveries',5,50,'Deliver 5 chais'],['deliveries',25,200,'Deliver 25 chais'],['deliveries',100,800,'Deliver 100 chais'],
  ['coins',100,60,'Collect 100 coins'],['coins',1000,400,'Collect 1000 coins'],
@@ -20,8 +20,8 @@ export function makeShop(data,auto,rides,paints,paint,store,beep){
   const ring=add(new THREE.TorusGeometry(1.25,.07,6,32),mat(0x00ffee),0,.1,0,acc.neon);ring.rotation.x=Math.PI/2;ring.scale.y=1.3;
   const disco=add(new THREE.SphereGeometry(.18,12,8),mat(0xff0000),0,.2,0,acc.lamp);
   [0xff3366,0x33ccff,0xffdd00].forEach((c,i)=>add(new THREE.SphereGeometry(.2,12,10),mat(c),-.6+i*.18,.7+i%2*.25,.9,acc.balloon));
-  const apply=()=>{const h=data.vehicle===2||data.vehicle===6?1.7:data.vehicle>6?2.6:2.15;
-    for(const [k] of EXTRAS){acc[k].visible=!!data.on[k];acc[k].position.y=k==='neon'?0:h;}};
+  const apply=(on=data.on,v=data.vehicle)=>{const h=v===2||v===6?1.7:v>6?2.6:2.15;
+    for(const [k] of EXTRAS){acc[k].visible=!!on[k];acc[k].position.y=k==='neon'?0:h;}};
   apply();
   const panel=document.createElement('div');panel.style.cssText='position:fixed;inset:0;z-index:5;display:none;overflow-y:auto;touch-action:pan-y;background:#141432;padding:20px 12px;text-align:center';
   document.body.appendChild(panel);
@@ -53,10 +53,10 @@ export function makeShop(data,auto,rides,paints,paint,store,beep){
   const play=()=>HORNS[data.horn][2].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*150));
   return{play,apply,
     tick(t){cloth.rotation.y=Math.sin(t*8)*.3;disco.material.color.setHSL(t%1,1,.55);ring.material.color.setHSL(t*.1%1,1,.55);acc.balloon.rotation.z=Math.sin(t*2)*.08;},
-    menu(box,again){
+    menu(box,again,openGarage){
       refresh=again;box.textContent='';
       el('div',`🪙 ${data.wallet} coins · Daily mission: ${Math.min(data.daily,50)}/50 coins`,box);
-      for(const [p,n] of [['garage','🔧 Garage'],['prizes','🏆 Prizes']])btn(n,false,()=>{page=p;panel.style.display='block';draw();},box);
+      for(const [p,n] of [['garage','🔧 Garage'],['prizes','🏆 Prizes']])btn(n,false,()=>{if(p==='garage')return openGarage();page=p;panel.style.display='block';draw();},box);
     }
   };
 }

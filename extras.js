@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {M} from './materials.js';
 import {makeShop} from './shop.js';
+import {makeGarage} from './garage.js';
 import {makeVehicles} from './vehicles.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),LANES=[-4,-1.4,1.4,4];
 const PAINTS=[['Classic',0,0xffc400,0x137a46],['Pink Rani',100,0xff4f9a,0x6a1b9a],['Sky Blue',250,0x29b6f6,0x0d47a1],['Black Gold',500,0xd4af37,0x111111],['Lime Punch',150,0xc6ff00,0x2e7d32],['Red Hot',200,0xff3d00,0x8e0000],['Purple Night',350,0xb388ff,0x311b92],['White Pearl',700,0xfafafa,0x90a4ae]];
@@ -13,10 +14,12 @@ const store=()=>{try{localStorage.setItem('autoChaiExtra',JSON.stringify(data));
 export function makeExtras(scene,auto,say,beep){
   const top=M.yellow.clone(),base=M.green.clone();
   auto.root.traverse(o=>{if(o.material===M.yellow)o.material=top;if(o.material===M.green)o.material=base;});
-  const paint=()=>{top.color.set(PAINTS[data.paint][2]);base.color.set(PAINTS[data.paint][3]);};
+  const paint=()=>{const c=data.paint<0?[0,0,data.custom,data.custom]:PAINTS[data.paint];top.color.set(c[2]);base.color.set(c[3]);};
   paint();
   const rides=makeVehicles(auto,top,base);rides.select(data.vehicle);
   const shop=makeShop(data,auto,rides,PAINTS,paint,store,beep);
+  const garage=makeGarage(data,auto,rides,PAINTS,top,base,shop,store,beep);
+  rides.index=()=>data.vehicle;
   const glow=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.8,metalness:.6,roughness:.3});
   const coinGeo=new THREE.TorusGeometry(.32,.12,8,20),gold=glow(0xffc61a);
   const coins=Array.from({length:18},(_,i)=>{const m=new THREE.Mesh(coinGeo,gold);scene.add(m);return m;});
@@ -25,7 +28,7 @@ export function makeExtras(scene,auto,say,beep){
   let row=0,x=0,kind=0,horned=false,dirty=0;
   const place=(c,z)=>{if(row++%6===0)x=LANES[Math.random()*4|0];c.position.set(x,.9,z);c.visible=true;};
   const dropGift=()=>{kind=Math.random()*3|0;gift.material.color.set(KINDS[kind][1]);gift.material.emissive.set(KINDS[kind][1]);gift.position.set(LANES[Math.random()*4|0],1.1,-rnd(100,190));gift.visible=true;};
-  const e={rides,shield:0,magnet:0,combo:0,
+  const e={garage,rides,shield:0,magnet:0,combo:0,
     reset(){e.shield=e.magnet=e.combo=0;row=0;coins.forEach((c,i)=>place(c,-30-i*4-Math.floor(i/6)*20));dropGift();},
     crash(){e.combo=0;},
     mult:()=>Math.min(5,1+Math.floor(e.combo/10)),
@@ -53,8 +56,12 @@ export function makeExtras(scene,auto,say,beep){
       if(dirty>=5){dirty=0;store();}
     },
     save:store,
-    menu(box){store();shop.menu(box,()=>e.menu(box));},
+    menu(box){store();shop.menu(box,()=>e.menu(box),()=>{
+      const start=document.getElementById('start');start.style.display='none';
+      garage.open(()=>{start.style.display='flex';e.menu(box);});
+    });},
     stats:()=>data.stats,
+    wallet:()=>data.wallet,
     reward(n){data.wallet+=n;store();},
     delivered(){data.stats.deliveries++;store();}
   };

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import {M} from './materials.js';
 import {mesh,box} from './auto.js';
+import {contactShadow} from './fx.js';
+const carPaint=[0xd32f2f,0x1565c0,0xf5f5f5,0x2e7d32,0xff8f00].map(color=>new THREE.MeshPhysicalMaterial({color,roughness:.3,clearcoat:1,clearcoatRoughness:.08}));
 import {makeHuman,walk} from './people.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),LANES=[-4,-1.4,1.4,4];
 export function makeTraffic(scene){
@@ -19,7 +21,7 @@ export function makeTraffic(scene){
       for(const o of list)scene.remove(o.g);
       list=[];
       for(let i=0;i<L.cars;i++){
-        const truck=L.trucks&&i%2===0,o=add('car',-35-i*(160/L.cars),LANES[i%4]),paint=M.walls[i%5];
+        const truck=L.trucks&&i%2===0,o=add('car',-35-i*(160/L.cars),LANES[i%4]),paint=carPaint[i%5];contactShadow(o.g,truck?3:2.6,truck?7:4.6);
         o.v=rnd(3,8)*(L.pace||1);o.half=truck?3.6:1.9;o.lanes=!!L.trucks;
         if(truck){mesh(box(2,2.2,4.4,.1),paint,0,1.8,.8,o.g);mesh(box(2,1.6,1.6,.3),M.yellow,0,1.4,-2.3,o.g);}
         else{mesh(box(1.7,.7,3.4,.25),paint,0,.7,0,o.g);mesh(box(1.5,.6,1.8,.25),M.glass,0,1.3,.2,o.g);}
